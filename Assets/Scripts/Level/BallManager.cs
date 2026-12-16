@@ -87,16 +87,16 @@ namespace Assets.Scripts.Level
             BallsToDeleteIds.Clear();
         }
 
-        internal void RemoveBall(GameObject ballGameObject)
+        internal Ball GetBallByObject(GameObject ballGameObject)
         {
-            if (ballGameObject == null || ActiveBalls == null)
-                return;
+            return ActiveBalls.FirstOrDefault(b => b.BallGameObject == ballGameObject);
+        }
 
-            var ball = ActiveBalls.FirstOrDefault(b => b.BallGameObject == ballGameObject);
-
+        internal void RemoveBall(int ballId)
+        {
+            var ball = GetBallById(ballId);
             if (ball == null)
                 return;
-
             DeleteBall(ref ball);
         }
 
@@ -235,6 +235,17 @@ namespace Assets.Scripts.Level
         {
             Attributes.LevelNo += ball.Attributes.LevelNo;
             BallGameObject.GetComponent<SpriteRenderer>().color = Attributes.Colour;
+        }
+
+        internal void Downgrade()
+        {
+            Attributes.LevelNo--;
+            BallGameObject.GetComponent<SpriteRenderer>().color = Attributes.Colour;
+        }
+
+        internal void InitiateDeath()
+        {
+            BallManager.RemoveBall(BallId);
         }
 
         internal void Delete()
