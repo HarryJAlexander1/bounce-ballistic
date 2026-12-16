@@ -24,25 +24,14 @@ public class BallBehaviour : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Projectile"))
         {
-            HandleHit();
+            var projectileBehaviour = collision.gameObject.GetComponent<ProjectileBehaviour>();
+            HandleHit(projectileBehaviour);
         }
     }
 
-    private void HandleHit() 
+    private void HandleHit(ProjectileBehaviour projectileBehaviour) 
     {
         var ball = _ballManager.GetBallByObject(gameObject);
-
-        if (ball != null)
-        {
-            var ballLevel = ball.Attributes.LevelNo;
-            if (ballLevel == 1)
-            {
-                ball.InitiateDeath();
-            }
-            else
-            {
-                ball.Downgrade();
-            }
-        }
+        ball?.Downgrade(projectileBehaviour.Damage);
     }
 }

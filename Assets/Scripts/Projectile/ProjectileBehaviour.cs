@@ -9,12 +9,14 @@ public class ProjectileBehaviour : MonoBehaviour
     private Vector2 _direction = Vector2.zero;
     private Vector2[] _boundaryVertices = new Vector2[0];
 
-    [SerializeField]
-    private float Speed;
+    internal int Speed;
+    internal int Damage;
+    internal int Lifetime;
+    internal ProjectileProperties.ProjectileType ProjectileModifier;
+
     [SerializeField]
     private float CollisionSkin = 0.001f;
-    [SerializeField]
-    private int BallLifeTimeSeconds = 5;
+
     // Start is called before the first frame update
     void Start()
     {
@@ -35,11 +37,15 @@ public class ProjectileBehaviour : MonoBehaviour
         BounceFromCollision(collision);
     }
 
-    public void Activate(Vector2 targetPosition, Vector2[] boundaryVertices) 
+    internal void Activate(Vector2 targetPosition, Vector2[] boundaryVertices, ProjectileProperties projectileProperties) 
     {
+        Speed= projectileProperties.Speed;
+        Damage = projectileProperties.Damage;
+        Lifetime = projectileProperties.Lifetime;
+        ProjectileModifier = projectileProperties.ProjectileModifier;
         _direction = (targetPosition - (Vector2)transform.position).normalized;
         _boundaryVertices = boundaryVertices ?? new Vector2[0];
-        Destroy(gameObject, BallLifeTimeSeconds);
+        Destroy(gameObject, Lifetime);
     }
 
     private void BounceFromCollision(Collision2D collision)
@@ -164,5 +170,27 @@ public class ProjectileBehaviour : MonoBehaviour
     private float Cross(Vector2 a, Vector2 b)
     {
         return (a.x * b.y) - (a.y * b.x);
+    }
+}
+
+internal class ProjectileProperties
+{
+    internal int Speed { get; private set; }
+    internal int Damage { get; private set; }
+    internal int Lifetime { get; private set; }
+    internal ProjectileType ProjectileModifier { get; private set; }
+    internal enum ProjectileType
+    {
+        Normal,
+        Explosive,
+        Piercing
+    }
+
+    internal ProjectileProperties(int speed, int damage, int lifetime, ProjectileType projectileType)
+    {
+        Speed = speed;
+        Damage = damage;
+        Lifetime = lifetime;
+        ProjectileModifier = projectileType;
     }
 }

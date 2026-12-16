@@ -237,9 +237,17 @@ namespace Assets.Scripts.Level
             BallGameObject.GetComponent<SpriteRenderer>().color = Attributes.Colour;
         }
 
-        internal void Downgrade()
+        internal void Downgrade(int downgradeAmount)
         {
-            Attributes.LevelNo--;
+            var newLevel = Attributes.LevelNo - downgradeAmount;
+
+            if (newLevel <= 0)
+            {
+                InitiateDeath();
+                return;
+            }
+      
+            Attributes.LevelNo = newLevel;
             BallGameObject.GetComponent<SpriteRenderer>().color = Attributes.Colour;
         }
 
