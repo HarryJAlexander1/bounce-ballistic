@@ -11,6 +11,8 @@ public class PlayerController : MonoBehaviour
     GameObject ProjectilePrefab;
     [SerializeField]
     LevelGenerator LevelGenerator;
+
+    private float _nextAllowedFireTime;
     private Player _player;
     // Start is called before the first frame update
     void Start()
@@ -37,10 +39,15 @@ public class PlayerController : MonoBehaviour
 
     private void FireProjectile() 
     {
+        if (Time.time < _nextAllowedFireTime)
+            return;
+
         var projectile = Instantiate(ProjectilePrefab, transform.position, Quaternion.identity);
         var perimeterVertices = LevelGenerator != null ? LevelGenerator.GetPerimeterVertices() : new Vector2[0];
         var projectileProperties = _player.Projectiles[_player.CurrentProjectileIndex];
-        projectile.GetComponent<ProjectileBehaviour>().Activate(GetMousePosition(), perimeterVertices, projectileProperties);
+        var projectileBehaviour = projectile.GetComponent<ProjectileBehaviour>();
+        projectileBehaviour.Activate(GetMousePosition(), perimeterVertices, projectileProperties);
+        _nextAllowedFireTime = Time.time + projectileBehaviour.Lifetime;
         _player.CurrentProjectileIndex = (_player.CurrentProjectileIndex + 1) % _player.Projectiles.Length;
         Debug.Log("Fired Projectile with properties: " + projectileProperties.ProjectileModifier + ", Speed: " + projectileProperties.Speed + ", Damage: " + projectileProperties.Damage + ", Lifetime: " + projectileProperties.Lifetime);
     }
