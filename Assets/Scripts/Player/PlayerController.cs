@@ -11,8 +11,7 @@ public class PlayerController : MonoBehaviour
     GameObject ProjectilePrefab;
     [SerializeField]
     LevelGenerator LevelGenerator;
-
-    private float _nextAllowedFireTime;
+    private GameObject _currentProjectile;
     private Player _player;
     // Start is called before the first frame update
     void Start()
@@ -20,7 +19,7 @@ public class PlayerController : MonoBehaviour
         if (LevelGenerator == null)
             LevelGenerator = FindObjectOfType<LevelGenerator>();
 
-        var initialProjectileProperties = new ProjectileProperties( 5, 2, 5, ProjectileProperties.ProjectileType.Normal);
+        var initialProjectileProperties = new ProjectileProperties( 5, 1, 5, ProjectileProperties.ProjectileType.Lightning);
         //var initialProjectileProperties2 = new ProjectileProperties( 15, 2, 5, ProjectileProperties.ProjectileType.Piercing);
         //var initialProjectileProperties3 = new ProjectileProperties(10, 1, 5, ProjectileProperties.ProjectileType.Explosive);
 
@@ -39,15 +38,15 @@ public class PlayerController : MonoBehaviour
 
     private void FireProjectile() 
     {
-        if (Time.time < _nextAllowedFireTime)
+        if ( _currentProjectile != null)
             return;
 
         var projectile = Instantiate(ProjectilePrefab, transform.position, Quaternion.identity);
+        _currentProjectile = projectile;
         var perimeterVertices = LevelGenerator != null ? LevelGenerator.GetPerimeterVertices() : new Vector2[0];
         var projectileProperties = _player.Projectiles[_player.CurrentProjectileIndex];
         var projectileBehaviour = projectile.GetComponent<ProjectileBehaviour>();
         projectileBehaviour.Activate(GetMousePosition(), perimeterVertices, projectileProperties);
-        _nextAllowedFireTime = Time.time + projectileBehaviour.Lifetime;
         _player.CurrentProjectileIndex = (_player.CurrentProjectileIndex + 1) % _player.Projectiles.Length;
         Debug.Log("Fired Projectile with properties: " + projectileProperties.ProjectileModifier + ", Speed: " + projectileProperties.Speed + ", Damage: " + projectileProperties.Damage + ", Lifetime: " + projectileProperties.Lifetime);
     }

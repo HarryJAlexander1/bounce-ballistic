@@ -25,6 +25,15 @@ public class BallBehaviour : MonoBehaviour
         if (collision.gameObject.CompareTag("Projectile"))
         {
             var projectileBehaviour = collision.gameObject.GetComponent<ProjectileBehaviour>();
+
+            if (projectileBehaviour.ProjectileModifier == ProjectileProperties.ProjectileType.Lightning)
+            {
+                var ballObj = gameObject;
+
+                _ballManager.HandleLightning(ballObj, projectileBehaviour.Damage);
+                return;
+            }
+
             HandleHit(projectileBehaviour);
         }
     }

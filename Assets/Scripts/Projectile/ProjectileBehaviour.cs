@@ -1,3 +1,4 @@
+using Assets.Scripts.Level;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -6,6 +7,7 @@ using UnityEngine;
 
 public class ProjectileBehaviour : MonoBehaviour
 {
+    private BallManager _ballManager;
     private Vector2 _direction = Vector2.zero;
     private Vector2[] _boundaryVertices = new Vector2[0];
 
@@ -20,7 +22,7 @@ public class ProjectileBehaviour : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        
+        _ballManager = FindObjectOfType<BallManager>();
     }
 
     // Update is called once per frame
@@ -31,8 +33,15 @@ public class ProjectileBehaviour : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.GetComponent<BallBehaviour>() == null)
+        if (collision.gameObject.GetComponent<BallBehaviour>() == null
+            || ProjectileModifier == ProjectileProperties.ProjectileType.Piercing)
             return;
+
+        if (ProjectileModifier == ProjectileProperties.ProjectileType.Lightning)
+        {
+            Destroy(gameObject);
+            return;
+        }
 
         BounceFromCollision(collision);
     }
@@ -182,7 +191,7 @@ internal class ProjectileProperties
     internal enum ProjectileType
     {
         Normal,
-        Explosive,
+        Lightning,
         Piercing
     }
 

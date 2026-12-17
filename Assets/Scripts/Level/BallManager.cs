@@ -63,6 +63,24 @@ namespace Assets.Scripts.Level
             
         }
 
+        internal void HandleLightning(GameObject collidedBallObj, int damageAmount) 
+        {
+            var sourceBall = GetBallByObject(collidedBallObj);
+
+            if (sourceBall == null)
+                return;
+
+            var containingSpace = sourceBall.ContainingSpace;
+            var containingRow = containingSpace.ContainingRow;
+
+            var effectedBalls = GetBallsByRow(containingRow);
+
+            foreach (var effectedBall in effectedBalls)
+            {
+                effectedBall.Downgrade(damageAmount);
+            }
+        }
+
         internal void MoveBalls()
         {
             for (int ballIndex = 0; ballIndex < ActiveBalls.Count; ballIndex++)
@@ -90,6 +108,11 @@ namespace Assets.Scripts.Level
         internal Ball GetBallByObject(GameObject ballGameObject)
         {
             return ActiveBalls.FirstOrDefault(b => b.BallGameObject == ballGameObject);
+        }
+
+        private Ball[] GetBallsByRow(Row row)
+        {
+            return ActiveBalls.Where(b => b.ContainingSpace.ContainingRow == row).ToArray();
         }
 
         internal void RemoveBall(int ballId)
