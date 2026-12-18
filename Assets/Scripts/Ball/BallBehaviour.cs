@@ -28,9 +28,8 @@ public class BallBehaviour : MonoBehaviour
 
             if (projectileBehaviour.ProjectileModifier == ProjectileProperties.ProjectileType.Lightning)
             {
-                var ballObj = gameObject;
-
-                _ballManager.HandleLightning(ballObj, projectileBehaviour.Damage);
+                if (projectileBehaviour.TryRegisterLightningHit())
+                    _ballManager.HandleLightning(gameObject, projectileBehaviour.Damage);
                 return;
             }
 

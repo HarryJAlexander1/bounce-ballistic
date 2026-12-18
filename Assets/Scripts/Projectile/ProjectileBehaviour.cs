@@ -10,6 +10,7 @@ public class ProjectileBehaviour : MonoBehaviour
     private BallManager _ballManager;
     private Vector2 _direction = Vector2.zero;
     private Vector2[] _boundaryVertices = new Vector2[0];
+    private bool _lightningHitHandled;
 
     internal int Speed;
     internal int Damage;
@@ -44,6 +45,15 @@ public class ProjectileBehaviour : MonoBehaviour
         }
 
         BounceFromCollision(collision);
+    }
+
+    internal bool TryRegisterLightningHit()
+    {
+        if (_lightningHitHandled)
+            return false;
+
+        _lightningHitHandled = true;
+        return true;
     }
 
     internal void Activate(Vector2 targetPosition, Vector2[] boundaryVertices, ProjectileProperties projectileProperties) 
