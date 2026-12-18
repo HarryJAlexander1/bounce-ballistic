@@ -52,7 +52,7 @@ MonoBehaviour:
   Radius: 5
   NoSides: 10
   DebugMarkerPrefab: {fileID: 3916466067565576597, guid: 143060a59781186a4bfee7c70ac4c497, type: 3}
-  BallSize: 0.15
+  BallSize: 0.3
   ShowWalkableVertices: 0
 --- !u!33 &7431102452396293914
 MeshFilter:
@@ -117,10 +117,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   BallPrefab: {fileID: 3916466067565576597, guid: 143060a59781186a4bfee7c70ac4c497, type: 3}
-  BallSize: 0.15
+  BallSize: 0.25
   BallAmount: 2
   MaxBallLevel: 5
   EnableDebug: 1
+  GameManager: {fileID: 0}
 --- !u!114 &7571316615146647606
 MonoBehaviour:
   m_ObjectHideFlags: 0

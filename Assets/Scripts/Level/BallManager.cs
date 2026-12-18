@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
+using TMPro;
 using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEditor.U2D.Aseprite;
@@ -189,8 +190,8 @@ namespace Assets.Scripts.Level
 
             BallsToDeleteIds.Add(ball.BallId);
 
-            if (ballToUpgrade.Attributes.LevelNo > ballToUpgrade.Attributes.MaxLevel)
-                BallsToDeleteIds.Add(ballToUpgrade.BallId);
+            //if (ballToUpgrade.Attributes.LevelNo > ballToUpgrade.Attributes.MaxLevel)
+            //    BallsToDeleteIds.Add(ballToUpgrade.BallId);
         }
 
         internal void SpawnBalls(BallSpawn[] ballSpawnData)
@@ -220,6 +221,7 @@ namespace Assets.Scripts.Level
             ballGameObject.transform.localScale = new Vector3(BallSize, BallSize, BallSize);
             ballGameObject.GetComponent<SpriteRenderer>().color = ball.Attributes.Colour;
             ball.BallGameObject = ballGameObject;
+            ball.UpdateLevelText();
 
             ball.BallId = BallCount;
             ball.ContainingSpace = emptySpace;
@@ -243,7 +245,6 @@ namespace Assets.Scripts.Level
             BallManager = ballManager;
             Attributes = new BallAttributes
             {
-                MaxLevel = ballManager.MaxBallLevel, 
                 LevelNo = ballSpawnData.BallLevel,
             };
             BallSpawnLocation = ballSpawnData.SpawnLoc;
@@ -261,6 +262,7 @@ namespace Assets.Scripts.Level
         {
             Attributes.LevelNo += ball.Attributes.LevelNo;
             BallGameObject.GetComponent<SpriteRenderer>().color = Attributes.Colour;
+            UpdateLevelText();
         }
 
         internal void Downgrade(int downgradeAmount)
@@ -275,6 +277,12 @@ namespace Assets.Scripts.Level
       
             Attributes.LevelNo = newLevel;
             BallGameObject.GetComponent<SpriteRenderer>().color = Attributes.Colour;
+            UpdateLevelText();
+        }
+
+        internal void UpdateLevelText()
+        {
+            BallGameObject.transform.Find("LevelText").GetComponent<TextMeshPro>().text = Attributes.LevelNo.ToString();
         }
 
         internal void InitiateDeath()
@@ -305,21 +313,19 @@ namespace Assets.Scripts.Level
             }
         }
         internal Color Colour {get; private set;}
-        internal int MaxLevel;
 
         private void SetColour(int value)
         {
-            if (value > MaxLevel)
-                return;
-
             Colour = value switch
             {
-                1 => Color.red,
-                2 => Color.blue,
-                3 => Color.green,
-                4 => Color.yellow,
-                5 => Color.magenta,
-                _ => Color.white,
+                < 5 => Color.red,
+                < 10 => Color.blue,
+                < 15 => Color.green,
+                < 20 => Color.yellow,
+                < 25 => Color.magenta,
+                < 30 => Color.cyan,
+                <= 40 => Color.gray,
+                _ => Color.red,
             };
         }
     }
