@@ -37,6 +37,8 @@ public class GameManager : MonoBehaviour
 
     GameObject Player;
 
+    Player PlayerDetails;
+
     GameStage ActiveGameStage;
 
     GameObject Level;
@@ -76,6 +78,7 @@ public class GameManager : MonoBehaviour
     private void InitPlayerObject() 
     {
         Player = Instantiate(PlayerPrefab, new Vector3(0, 0, 0), quaternion.identity);
+        PlayerDetails = Player.GetComponent<PlayerController>().PlayerDetails;
     }
  
     private void InitLevelGameObject()
@@ -503,5 +506,16 @@ public class GameManager : MonoBehaviour
 
         BallManager.SpawnBalls(spawnData);
     }
-    
+
+    internal void RegisterPlayerScore(int score)
+    {
+        PlayerDetails.Combo++;
+        PlayerDetails.Score += score;
+
+        if (PlayerDetails.Combo > PlayerDetails.MaxCombo)
+            PlayerDetails.MaxCombo = PlayerDetails.Combo;
+
+        Debug.Log("Player Score: " + PlayerDetails.Score + ", Combo: " + PlayerDetails.Combo + ", Max Combo: " + PlayerDetails.MaxCombo);
+    }
+
 }

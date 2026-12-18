@@ -23,7 +23,9 @@ namespace Assets.Scripts.Level
         [SerializeField]
         internal int MaxBallLevel;
         [SerializeField]
-        private bool EnableDebug; 
+        private bool EnableDebug;
+        [SerializeField]
+        internal GameManager GameManager;
         internal LevelData LevelData;
         internal List<Ball> ActiveBalls;
         private int BallCount; // represents all balls ever spawned in game, used for ballIds;
@@ -43,6 +45,7 @@ namespace Assets.Scripts.Level
 
         internal void Initialise(ref LevelData levelData)
         {
+            GameManager = FindObjectOfType<GameManager>();
             LevelData = levelData;
             ActiveBalls = new List<Ball>();
             BallsToDeleteIds = new HashSet<int>();
@@ -276,6 +279,7 @@ namespace Assets.Scripts.Level
 
         internal void InitiateDeath()
         {
+            BallManager.GameManager.RegisterPlayerScore(100);
             BallManager.RemoveBall(BallId);
         }
 
